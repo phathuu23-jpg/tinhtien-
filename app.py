@@ -13,15 +13,23 @@ PG = url.startswith("postgresql")
 def q(sql, args=()):
     if PG:
         import psycopg2
-        con = psycopg2.connect(url); sql = sql.replace("?", "%s")
+        con = psycopg2.connect(url)
+        sql = sql.replace("?", "%s")
     else:
         con = sqlite3.connect(url.replace("sqlite:///", "", 1))
     try:
-        with con:
-            cur = con.cursor(); cur.execute(sql, args)
-            return cur.fetchone() if cur.description else None
+        cur = con.cursor()
+        cur.execute(sql, args)
+        res = cur.fetchone() if cur.description else None
+        con.commit()
+        return res
     finally:
         con.close()
+
+def init_db():
+    q("CREATE TABLE IF NOT EXISTS kv (k TEXT PRIMARY KEY, v TEXT)")
+
+init_db()
 
 def get(k, d):
     r = q("SELECT v FROM kv WHERE k=?", (k,))
@@ -32,7 +40,6 @@ def put(k, v):
 def init_db():
     q("CREATE TABLE IF NOT EXISTS kv (k TEXT PRIMARY KEY, v TEXT)")
 
-init_db()
 VN = timezone(timedelta(hours=7))
 LABELS = dict(giamTruBanThan="Giảm trừ bản thân", giamTruPhuThuoc="Giảm trừ người phụ thuộc", mucThamChieu="Mức tham chiếu BHXH",
     vung2026="Lương tối thiểu 2026 (vùng I–IV)", vung2027="Lương tối thiểu 2027 (vùng I–IV)", bacThue="Mốc bậc thuế",
@@ -55,7 +62,8 @@ def log(msg):
     put("log", ([datetime.now(VN).strftime("%d/%m/%Y %H:%M") + " · " + msg] + get("log", []))[:30])
 
 @app.route("/")
-def home():
+def home():4
+    init_db()
     put("views", get("views", 0) + 1)
     return view("index.html", cfg={**defaults(), **get("config", {})}, hol=get("holidays", HOL), note=get("notice", ""))
 
