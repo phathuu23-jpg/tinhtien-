@@ -1,0 +1,85 @@
+<!doctype html><html lang="vi"><head><meta charset="utf-8"><title>Tiện Ích Việt</title>
+<meta name="claude:search" content="Bộ công cụ tiếng Việt tính lương thực nhận, tăng ca, tiền điện, khoản vay, giá lăn bánh ô tô, xem ngày lễ và lịch âm. Có trang quản lý để sửa các mức tính.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#eef3f2;--card:#fff;--ink:#132a2c;--mute:#5a7072;--line:#d3e0de;--main:#08605f;--on:#fff;--hot:#b4321f}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#0e1a1b;--card:#172728;--ink:#e6f0ee;--mute:#9bb3b1;--line:#2c4244;--main:#4fc2b4;--on:#06201f;--hot:#ff8f7c}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#0e1a1b;--card:#172728;--ink:#e6f0ee;--mute:#9bb3b1;--line:#2c4244;--main:#4fc2b4;--on:#06201f;--hot:#ff8f7c}
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0);padding-bottom:env(safe-area-inset-bottom,0)}*{box-sizing:inherit}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 'Be Vietnam Pro',system-ui,sans-serif}
+.w{max-width:900px;margin:auto;padding:16px}h1{margin:8px 0;font-weight:800}h2{font-size:19px;margin:0 0 12px}
+nav{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px}
+button,input,select{font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:9px 12px}
+button{cursor:pointer}nav .on,.go{background:var(--main);color:var(--on);border-color:var(--main)}
+.box{background:var(--card);border-radius:14px;padding:18px}
+.f{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}label{display:grid;gap:3px;color:var(--mute);font-size:13px}label>*{color:var(--ink);width:100%;font-size:16px}
+.big{font-size:clamp(28px,7vw,42px);font-weight:800;color:var(--main);margin:18px 0 6px}
+.x{overflow-x:auto}table{width:100%;border-collapse:collapse}td,th{padding:6px;border-bottom:1px solid var(--line);text-align:right}td:first-child,th:first-child{text-align:left}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;text-align:center;margin-top:10px}.cal div{border:1px solid var(--line);border-radius:6px;padding:4px 0}.cal small{display:block;color:var(--mute);font-size:10px}.cal .h{border-color:var(--hot);color:var(--hot)}.cal .t{background:var(--main);color:var(--on)}.cal .t small{color:var(--on)}
+p.n{color:var(--mute);font-size:13px}
+
+body{background:radial-gradient(900px 400px at 100% 0,color-mix(in srgb,var(--main) 16%,transparent),transparent),var(--bg)}
+.w{max-width:1100px;display:grid;grid-template-columns:200px 1fr;gap:0 24px;align-content:start}.w>h1{grid-column:1/-1;font-size:30px;letter-spacing:-.5px}
+.w>:not(h1):not(nav){grid-column:2;min-width:0}nav{grid-column:1;grid-row:2/span 3;flex-direction:column;align-self:start;position:sticky;top:12px}
+nav button{text-align:left;border-color:transparent;background:transparent;font-weight:600;padding:12px 16px}nav button:hover{background:var(--card)}nav .on,nav .on:hover{background:var(--main);color:var(--on)}
+button,input,select{transition:.2s}button:active{transform:scale(.97)}input,select{padding:12px 14px}:focus-visible{outline:3px solid var(--main);outline-offset:2px}
+.box{border:1px solid var(--line);border-radius:22px;padding:28px;box-shadow:0 20px 50px -30px #0006;animation:in .35s ease}
+.big{background:var(--main);color:var(--on);border-radius:16px;padding:22px 24px}.note{border-left:4px solid var(--hot);background:var(--card);padding:10px 14px;margin:0 0 12px}
+tr:hover td{background:color-mix(in srgb,var(--main) 8%,transparent)}
+@keyframes in{from{opacity:0;transform:translateY(8px)}}
+@media(max-width:720px){.w{display:block}nav{flex-direction:row;flex-wrap:nowrap;overflow-x:auto;position:static}nav button{white-space:nowrap}.box{padding:18px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head><body><div class="w"><h1>Tiện Ích Việt</h1><nav id="nav"></nav>{% if note %}<p class="note">{{ note }}</p>{% endif %}<main class="box" id="m"></main>
+<p class="n">Trang độc lập, không thuộc cơ quan nhà nước. Kết quả để tham khảo; số liệu cập nhật ngày 25/12/2026.</p></div>
+<script>
+const NOW=new Date(),Y27=NOW.getFullYear()>=2027;
+let C={{ cfg|tojson }};
+const esc=t=>String(t).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),$=id=>document.getElementById(id),V=id=>Math.max(0,+$(id).value||0),F=n=>Math.round(n).toLocaleString('vi-VN')+' ₫';
+const inp=(id,l,v)=>`<label>${l}<input id="${id}" type="number" min="0" inputmode="decimal" value="${v}"></label>`;
+const sel=(id,l,o)=>`<label>${l}<select id="${id}">${o.map((t,i)=>`<option value="${i}">${t}</option>`).join('')}</select></label>`;
+const tbl=r=>`<div class="x"><table>${r.map(a=>`<tr>${a.map(c=>`<td>${c}</td>`).join('')}</tr>`).join('')}</table></div>`;
+const out=(big,rows,note='')=>`<div class="big">${big}</div>${tbl(rows)}<p class="n">${note}</p>`;
+
+function net(g,np,v){const reg=(new Date().getFullYear()>=2027?C.vung2027:C.vung2026)[v],base=Math.min(g,20*C.mucThamChieu),xh=base*.08,yt=base*.015,tn=Math.min(g,20*reg)*.01,bh=xh+yt+tn;
+let tt=Math.max(0,g-bh-C.giamTruBanThan-np*C.giamTruPhuThuoc),tax=0,low=0;C.thueSuat.forEach((s,i)=>{const hi=C.bacThue[i]??Infinity;tax+=Math.max(0,Math.min(tt,hi)-low)*s/100;low=hi});
+return{net:g-bh-tax,xh,yt,tn,tt,tax}}
+
+/* Lịch âm: thuật toán Hồ Ngọc Đức, múi giờ +7 */
+const I=Math.floor,R=Math.PI/180;
+function jd(d,m,y){const a=I((14-m)/12),Y=y+4800-a,M=m+12*a-3;return d+I((153*M+2)/5)+365*Y+I(Y/4)-I(Y/100)+I(Y/400)-32045}
+function moon(k){const T=k/1236.85,T2=T*T,T3=T2*T,M=359.2242+29.10535608*k-.0000333*T2-.00000347*T3,P=306.0253+385.81691806*k+.0107306*T2+.00001236*T3,G=21.2964+390.67050646*k-.0016528*T2-.00000239*T3,s=x=>Math.sin(x*R);
+let J=2415020.75933+29.53058868*k+.0001178*T2-.000000155*T3+.00033*s(166.56+132.87*T-.009173*T2);
+J+=(.1734-.000393*T)*s(M)+.0021*s(2*M)-.4068*s(P)+.0161*s(2*P)-.0004*s(3*P)+.0104*s(2*G)-.0051*s(M+P)-.0074*s(M-P)+.0004*s(2*G+M)-.0004*s(2*G-M)-.0006*s(2*G+P)+.001*s(2*G-P)+.0005*s(2*P+M);
+const dt=T<-11?.001+.000839*T+.0002261*T2-.00000845*T3-.000000081*T*T3:-.000278+.000265*T+.000262*T2;return I(J-dt+.5+7/24)}
+function sun(j){const T=(j-2451545.5-7/24)/36525,T2=T*T,M=(357.5291+35999.0503*T-.0001559*T2-.00000048*T*T2)*R;
+let L=280.46645+36000.76983*T+.0003032*T2+(1.9146-.004817*T-.000014*T2)*Math.sin(M)+(.019993-.000101*T)*Math.sin(2*M)+.00029*Math.sin(3*M);return I((((L%360)+360)%360)/30)}
+function m11(y){const k=I((jd(31,12,y)-2415021)/29.530588853);let n=moon(k);return sun(n)>=9?moon(k-1):n}
+function lunar(d,m,y){const n=jd(d,m,y),k=I((n-2415021.076998695)/29.530588853);let s=moon(k+1);if(s>n)s=moon(k);
+let a=m11(y),b=a,ly=y;if(a>=s)a=m11(y-1);else{ly=y+1;b=m11(y+1)}
+const diff=I((s-a)/29);let mm=diff+11,leap=0;
+if(b-a>365){const kk=I((a-2415021.076998695)/29.530588853+.5);let i=1,last,arc=sun(moon(kk+1));do{last=arc;i++;arc=sun(moon(kk+i))}while(arc!==last&&i<14);const off=i-1;if(diff>=off){mm=diff+10;leap=diff===off}}
+if(mm>12)mm-=12;if(mm>=11&&diff<4)ly--;return{d:n-s+1,m:mm,y:ly,leap}}
+const CAN='Canh Tân Nhâm Quý Giáp Ất Bính Đinh Mậu Kỷ'.split(' '),CHI='Thân Dậu Tuất Hợi Tý Sửu Dần Mão Thìn Tỵ Ngọ Mùi'.split(' ');
+
+const HOL={{ hol|tojson }};
+let cy=NOW.getFullYear(),cm=NOW.getMonth()+1;
+
+const T={
+luong:['Lương',()=>`<h2>Lương gộp ↔ thực nhận</h2><div class="f">${sel('k','Bạn có',['Lương Gross','Lương Net mong muốn'])}${inp('g','Số tiền (đồng/tháng)',30000000)}${inp('np','Người phụ thuộc',0)}${sel('v','Vùng',['Vùng I','Vùng II','Vùng III','Vùng IV'])}</div>`,()=>{let g=V('g');const np=V('np'),v=V('v'),rev=V('k')==1;if(rev){let l=g,h=g*2+2e7;for(let i=0;i<60;i++){const x=(l+h)/2;net(x,np,v).net<g?l=x:h=x}g=h}const r=net(g,np,v);return out(F(rev?g:r.net),[['Lương Gross',F(g)],['BHXH 8%',F(r.xh)],['BHYT 1,5%',F(r.yt)],['BHTN 1%',F(r.tn)],['Thu nhập tính thuế',F(r.tt)],['Thuế TNCN',F(r.tax)],['Thực nhận',F(r.net)]],'Áp dụng cho cá nhân cư trú, đóng bảo hiểm trên toàn bộ lương.')}],
+tangca:['Tăng ca',()=>`<h2>Lương làm thêm giờ</h2><div class="f">${inp('l','Lương tháng',10000000)}${inp('c','Ngày công chuẩn',26)}${inp('a','Giờ tăng ca ngày thường',10)}${inp('b','Giờ ngày nghỉ tuần',0)}${inp('h','Giờ ngày lễ, Tết',0)}${inp('d','Giờ tăng ca đêm ngày thường',0)}</div>`,()=>{const u=V('l')/(V('c')||26)/8,r=[['Ngày thường 150%',V('a'),1.5],['Nghỉ tuần 200%',V('b'),2],['Lễ, Tết 300%',V('h'),3],['Đêm ngày thường 210%',V('d'),2.1]];return out(F(r.reduce((s,x)=>s+u*x[1]*x[2],0)),[['Lương một giờ',F(u)],...r.map(x=>[x[0],F(u*x[1]*x[2])])],'Đêm 210% áp dụng khi đã làm thêm ban ngày trước đó; nếu không, mức tối thiểu là 200%. Ngày lễ chưa gồm lương ngày nghỉ.')}],
+dien:['Tiền điện',()=>`<h2>Tiền điện sinh hoạt</h2><div class="f">${inp('k','Số kWh trong tháng',300)}</div>`,()=>{let k=V('k'),low=0,s=0,r=[];C.giaDien.forEach((p,i)=>{const hi=C.bacDien[i]??Infinity,q=Math.max(0,Math.min(k,hi)-low);s+=q*p;r.push([`Bậc ${i+1}: ${q} kWh × ${p}`,F(q*p)]);low=hi});return out(F(s*(1+C.vatDien/100)),[...r,['VAT '+C.vatDien+'%',F(s*C.vatDien/100)]],'Tính cho một hộ, đủ chu kỳ, theo biểu 5 bậc từ 1/11/2026.')}],
+le:['Ngày lễ',()=>`<h2>Ngày nghỉ lễ 2027</h2>`,()=>{const t=new Date().setHours(0,0,0,0);return tbl(HOL.map(h=>{const n=Math.round((new Date(h[0]+'T00:00')-t)/864e5);return[esc(h[1]),esc(h[2]),n<0?'Đã qua':n?'Còn '+n+' ngày':'Hôm nay']}))}],
+vay:['Khoản vay',()=>`<h2>Lịch trả nợ</h2><div class="f">${inp('p','Số tiền vay',500000000)}${inp('r','Lãi suất %/năm',10)}${inp('n','Thời hạn (tháng)',60)}${sel('k','Cách trả',['Trả đều hằng tháng','Dư nợ giảm dần'])}</div>`,()=>{const P=V('p'),r=V('r')/1200,n=Math.min(480,Math.max(1,I(V('n')))),A=r?P*r/(1-(1+r)**-n):P/n;let d=P,tl=0,rows=[['Kỳ','Gốc','Lãi','Phải trả','Còn nợ']],first;for(let i=1;i<=n;i++){const l=d*r,g=V('k')==1?P/n:A-l;d-=g;tl+=l;first??=g+l;rows.push([i,F(g),F(l),F(g+l),F(Math.max(0,d))])}return`<div class="big">${F(first)}</div><p>Kỳ đầu. Tổng lãi ${F(tl)}, tổng trả ${F(P+tl)}.</p>${tbl(rows)}`}],
+xe:['Mua xe',()=>`<h2>Giá lăn bánh ô tô con mới, dưới 6 chỗ</h2><div class="f">${inp('p','Giá xe (đồng)',600000000)}${sel('o','Nơi đăng ký',['Hà Nội','TP.HCM','Tỉnh khác (mức chung)'])}${sel('k','Loại xe',['Xăng, dầu','Điện chạy pin'])}</div>`,()=>{const p=V('p'),o=V('o'),ev=V('k')==1&&new Date()<new Date('2027-03-01'),unknown=V('k')==1&&!ev,pc=ev?0:o==0?C.truocBaHN:C.truocBaKhac,r=[['Giá xe',p],[`Trước bạ ${pc}%`,p*pc/100],['Biển số',o<2?C.bienSoLon:C.bienSoKhac],['Đăng kiểm và chứng nhận',C.dangKiem],['Phí đường bộ 1 năm',C.duongBo],['Bảo hiểm TNDS 1 năm',C.baoHiem]];return out(F(r.reduce((s,x)=>s+x[1],0)),r.map(x=>[x[0],F(x[1])]),(unknown?'Ưu đãi trước bạ xe điện hết hạn 28/2/2027: hãy kiểm tra quy định mới. ':'')+'Trước bạ thực tế tính theo bảng giá của tỉnh, có thể khác giá bán; vài tỉnh thu khác 10%.')}],
+am:['Lịch âm',()=>`<h2>Lịch âm dương</h2><button id="pv">‹ Tháng trước</button> <button id="nx">Tháng sau ›</button><div id="cal"></div>`,()=>''],};
+
+function cal(){const n=new Date(cy,cm,0).getDate(),lead=(new Date(cy,cm-1,1).getDay()+6)%7,td=new Date();let h=['T2','T3','T4','T5','T6','T7','CN'].map(x=>`<b>${x}</b>`).join('')+'<span></span>'.repeat(lead);
+for(let d=1;d<=n;d++){const l=lunar(d,cm,cy),today=td.getDate()==d&&td.getMonth()==cm-1&&td.getFullYear()==cy;h+=`<div class="${today?'t':l.d==1||l.d==15?'h':''}">${d}<small>${l.d==1||d==1?l.d+'/'+l.m+(l.leap?'n':''):l.d}</small></div>`}
+const y=lunar(15,cm,cy).y;$('cal').innerHTML=`<p><b>Tháng ${cm}/${cy}</b>, năm ${CAN[y%10]} ${CHI[y%12]}</p><div class="cal">${h}</div>`}
+
+function show(id){$('nav').innerHTML=Object.entries(T).map(([k,t])=>`<button data-t="${k}" class="${k==id?'on':''}">${t[0]}</button>`).join('');
+const m=$('m');m.style.animation='none';m.offsetWidth;m.style.animation='';m.innerHTML=T[id][1]()+'<div id="o" aria-live="polite"></div>';const run=()=>$('o').innerHTML=T[id][2]();m.oninput=run;run();
+if(id=='am'){cal();const go=s=>{cm+=s;if(cm<1){cm=12;cy--}if(cm>12){cm=1;cy++}cal()};$('pv').onclick=()=>go(-1);$('nx').onclick=()=>go(1)}}
+$('nav').onclick=e=>{const k=e.target.dataset.t;if(k)show(k)};show('luong');
+</script></body></html>

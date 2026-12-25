@@ -1,0 +1,38 @@
+<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Quản lý Tiện Ích Việt</title><style>
+:root{color-scheme:light;--bg:#eef3f2;--card:#fff;--ink:#132a2c;--mute:#5a7072;--line:#d3e0de;--main:#08605f;--on:#fff;--hot:#b4321f}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#0e1a1b;--card:#172728;--ink:#e6f0ee;--mute:#9bb3b1;--line:#2c4244;--main:#4fc2b4;--on:#06201f;--hot:#ff8f7c}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#0e1a1b;--card:#172728;--ink:#e6f0ee;--mute:#9bb3b1;--line:#2c4244;--main:#4fc2b4;--on:#06201f;--hot:#ff8f7c}
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0);padding-bottom:env(safe-area-inset-bottom,0)}*{box-sizing:inherit}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 'Be Vietnam Pro',system-ui,sans-serif}
+.w{max-width:900px;margin:auto;padding:16px}h1{margin:8px 0;font-weight:800}h2{font-size:19px;margin:0 0 12px}
+nav{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px}
+button,input,select{font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:9px 12px}
+button{cursor:pointer}nav .on,.go{background:var(--main);color:var(--on);border-color:var(--main)}
+.box{background:var(--card);border-radius:14px;padding:18px}
+.f{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}label{display:grid;gap:3px;color:var(--mute);font-size:13px}label>*{color:var(--ink);width:100%;font-size:16px}
+.big{font-size:clamp(28px,7vw,42px);font-weight:800;color:var(--main);margin:18px 0 6px}
+.x{overflow-x:auto}table{width:100%;border-collapse:collapse}td,th{padding:6px;border-bottom:1px solid var(--line);text-align:right}td:first-child,th:first-child{text-align:left}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;text-align:center;margin-top:10px}.cal div{border:1px solid var(--line);border-radius:6px;padding:4px 0}.cal small{display:block;color:var(--mute);font-size:10px}.cal .h{border-color:var(--hot);color:var(--hot)}.cal .t{background:var(--main);color:var(--on)}.cal .t small{color:var(--on)}
+p.n{color:var(--mute);font-size:13px}
+
+body{background:radial-gradient(900px 400px at 100% 0,color-mix(in srgb,var(--main) 16%,transparent),transparent),var(--bg)}
+.w{max-width:1100px;display:grid;grid-template-columns:200px 1fr;gap:0 24px;align-content:start}.w>h1{grid-column:1/-1;font-size:30px;letter-spacing:-.5px}
+.w>:not(h1):not(nav){grid-column:2;min-width:0}nav{grid-column:1;grid-row:2/span 3;flex-direction:column;align-self:start;position:sticky;top:12px}
+nav button{text-align:left;border-color:transparent;background:transparent;font-weight:600;padding:12px 16px}nav button:hover{background:var(--card)}nav .on,nav .on:hover{background:var(--main);color:var(--on)}
+button,input,select{transition:.2s}button:active{transform:scale(.97)}input,select{padding:12px 14px}:focus-visible{outline:3px solid var(--main);outline-offset:2px}
+.box{border:1px solid var(--line);border-radius:22px;padding:28px;box-shadow:0 20px 50px -30px #0006;animation:in .35s ease}
+.big{background:var(--main);color:var(--on);border-radius:16px;padding:22px 24px}.note{border-left:4px solid var(--hot);background:var(--card);padding:10px 14px;margin:0 0 12px}
+tr:hover td{background:color-mix(in srgb,var(--main) 8%,transparent)}
+@keyframes in{from{opacity:0;transform:translateY(8px)}}
+@media(max-width:720px){.w{display:block}nav{flex-direction:row;flex-wrap:nowrap;overflow-x:auto;position:static}nav button{white-space:nowrap}.box{padding:18px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head><body><div class="w" style="display:block;max-width:900px"><h1>Quản lý Tiện Ích Việt</h1>
+{% for m in get_flashed_messages() %}<p class="note">{{m}}</p>{% endfor %}
+{% macro t(a) %}<input type="hidden" name="t" value="{{session.t}}"><input type="hidden" name="a" value="{{a}}">{% endmacro %}
+{% if not ok %}<form method="post" class="box" style="max-width:380px">{{t('in')}}<label>Mật khẩu quản trị<input type="password" name="pw" required autofocus></label><p><button class="go">Đăng nhập</button></p></form>
+{% else %}<div class="box"><h2>Tổng quan</h2><div class="big">{{views}} lượt mở trang</div><a href="/">Xem trang chính</a><form method="post">{{t('out')}}<p><button>Đăng xuất</button></p></form></div><br>
+<form method="post" class="box">{{t('notice')}}<h2>Thông báo trên trang chính</h2><label>Nội dung (để trống để ẩn)<input name="notice" maxlength="300" value="{{note}}"></label><p><button class="go">Đăng thông báo</button></p></form><br>
+<form method="post" class="box">{{t('rates')}}<h2>Mức tính</h2><p class="n">Để trống là dùng mức mặc định (chữ mờ). Nhiều số cách nhau bằng dấu phẩy, không dùng dấu chấm phân nhóm.</p><div class="f">{% for k,v in d.items() %}<label>{{labels[k]}}<input name="{{k}}" placeholder="{{v|join(',') if v is iterable else v}}" value="{% if k in c %}{% for x in (c[k] if c[k] is iterable else [c[k]]) %}{{ '%g'|format(x) if x<100000 else x|int }}{{ ',' if not loop.last }}{% endfor %}{% endif %}"></label>{% endfor %}</div><p><button class="go">Lưu mức tính</button></p></form><br>
+<div class="box"><h2>Ngày nghỉ lễ</h2><div class="x"><table>{% for h in hol %}<tr><td>{{h[1]}}</td><td>{{h[0]}}</td><td>{{h[2]}}</td><td><form method="post">{{t('del')}}<input type="hidden" name="i" value="{{loop.index0}}"><button>Xóa</button></form></td></tr>{% endfor %}</table></div>
+<form method="post">{{t('add')}}<div class="f"><label>Ngày<input type="date" name="d" required></label><label>Tên<input name="n" required></label><label>Ghi chú<input name="m"></label></div><p><button class="go">Thêm ngày lễ</button></p></form></div><br>
+<div class="box"><h2>Lịch sử thay đổi</h2>{% for l in logs %}<p class="n">{{l}}</p>{% else %}<p class="n">Chưa có thay đổi nào.</p>{% endfor %}</div>{% endif %}</div></body></html>
