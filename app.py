@@ -29,7 +29,10 @@ def get(k, d):
 
 def put(k, v):
     q("INSERT INTO kv(k,v) VALUES(?,?) ON CONFLICT(k) DO UPDATE SET v=excluded.v", (k, json.dumps(v, ensure_ascii=False)))
+def init_db():
+    q("CREATE TABLE IF NOT EXISTS kv (k TEXT PRIMARY KEY, v TEXT)")
 
+init_db()
 VN = timezone(timedelta(hours=7))
 LABELS = dict(giamTruBanThan="Giảm trừ bản thân", giamTruPhuThuoc="Giảm trừ người phụ thuộc", mucThamChieu="Mức tham chiếu BHXH",
     vung2026="Lương tối thiểu 2026 (vùng I–IV)", vung2027="Lương tối thiểu 2027 (vùng I–IV)", bacThue="Mốc bậc thuế",
